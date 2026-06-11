@@ -1,18 +1,20 @@
-import time
-import tracemalloc
-import psutil
+from src.models.baseline import BaselineModel
 
-def benchmark_model(model, dataset_path):
-    # Track memory usage
-    tracemalloc.start()
 
-    # Performance tracking for a single request
-    # Example of how it should be implemented based on README
-    pass
+def benchmark_model(model, dataset_path, limit=100):
+    return model.benchmark(dataset_path, limit=limit)
 
-    # Batch measurement example
-    # start = time.perf_counter()
-    # model.predict(batch)
-    # duration = time.perf_counter() - start
 
-    tracemalloc.stop()
+if __name__ == "__main__":
+    model = BaselineModel()
+    result = benchmark_model(model, "src/data/raw/data.csv")
+
+    print(f"Model: {result['model']}")
+    print(f"Samples: {result['n_samples']}")
+    print(f"Time: {result['time_s']}s | CPU: {result['cpu_percent']}% | "
+          f"RAM peak: {result['ram_peak_mb']} MB | RAM delta: {result['ram_delta_mb']} MB")
+
+    single = model.predict("Иванов Иван Иванович")
+    print("\nSingle FIO:")
+    for case, val in single.items():
+        print(f"  {case}: {val}")
