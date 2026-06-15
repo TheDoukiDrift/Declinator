@@ -13,6 +13,7 @@ build/
 
 # Generated / processed data
 src/data/processed/
+src/data/raw/
 src/saved_models/
 
 # OS
