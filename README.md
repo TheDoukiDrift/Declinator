@@ -13,12 +13,10 @@
 
 ## Модели для сравнения
 
-| # | Модель | Тип | Библиотека |
-|---|---|---|---|
-| 1 | pymorphy3 | Rule-based (baseline) | `pymorphy3` |
-| 2 | CRF | Классический ML | `sklearn-crfsuite` |
-| 3 | LSTM Seq2Seq | Нейросеть | `PyTorch` |
-| 4 | Tiny Transformer | Нейросеть + ONNX | `PyTorch` + `onnxruntime` |
+| # | Модель | Тип | Библиотека | Статус |
+|---|---|---|---|---|---|
+| 1 | pymorphy3 | Rule-based (baseline) | `pymorphy3` | Готова |
+| 2 | CRF | Классический ML | `sklearn-crfsuite` | Заглушка |
 
 ---
 
@@ -77,29 +75,15 @@ class BaseModel:
 - [ ] Обёртка в единый интерфейс `BaseModel`
 - [ ] Обработка edge cases (нераспознанные имена)
 
-### 3.2 CRF (sklearn-crfsuite)
+### 3.2 CRF (sklearn-crfsuite) — заглушка
 
-- [ ] Feature engineering:
+- [ ] Реализовать feature engineering:
   - Последние 2, 3, 4 символа слова (суффиксы)
   - Позиция в ФИО (фамилия / имя / отчество)
   - Род (через pymorphy3 как признак)
   - Первая буква заглавная → имя собственное
 - [ ] Обучение на тренировочной выборке
 - [ ] Сохранение модели (`joblib`)
-
-### 3.3 LSTM Seq2Seq (PyTorch)
-
-- [ ] Character-level encoder-decoder
-- [ ] Вход: символы слова + токен падежа → Выход: символы словоформы
-- [ ] Обучение на CPU (возможно GPU для ускорения, инференс только CPU)
-- [ ] Сохранение весов (`.pt`)
-
-### 3.4 Tiny Transformer + ONNX
-
-- [ ] Самописный character-level transformer (небольшой — 2–4 слоя)
-- [ ] Обучение аналогично LSTM
-- [ ] Экспорт в ONNX (`torch.onnx.export`)
-- [ ] Инференс через `onnxruntime` (CPU provider)
 
 ---
 
@@ -148,9 +132,7 @@ elapsed = time.perf_counter() - start
 | Модель | RAM (MB) | CPU (%) | Accuracy (%) | Время 1 ФИО (ms) | Время 1000 ФИО (ms) |
 |---|---|---|---|---|---|
 | pymorphy3 | — | — | — | — | — |
-| CRF | — | — | — | — | — |
-| LSTM | — | — | — | — | — |
-| Transformer | — | — | — | — | — |
+| CRF (stub) | — | — | — | — | — |
 
 ---
 
@@ -169,21 +151,19 @@ elapsed = time.perf_counter() - start
 ## Структура проекта
 
 ```
-declinator/
-├── data/
-│   ├── raw/                  # исходные списки имён/фамилий
-│   └── processed/            # датасет с падежами (CSV)
+src/
 ├── models/
-│   ├── base.py               # абстрактный BaseModel
-│   ├── baseline.py           # pymorphy3
-│   ├── crf_model.py          # CRF
-│   ├── lstm_model.py         # LSTM Seq2Seq
-│   └── transformer_model.py  # Tiny Transformer + ONNX
+│   ├── base.py               # BaseModel ABC
+│   ├── baseline.py           # pymorphy3 (BaselineModel)
+│   └── crf_model.py          # CRF (заглушка)
 ├── benchmark/
-│   └── runner.py             # сбор всех метрик
+│   └── runner.py             # сбор метрик
+├── data/
+│   ├── raw/                  # пусто
+│   └── processed/            # пусто
 ├── notebooks/
-│   └── analysis.ipynb        # графики и итоговый анализ
-├── saved_models/             # сохранённые веса и чекпоинты
+│   └── analysis.ipynb
+├── saved_models/             # пусто
 ├── requirements.txt
 └── README.md
 ```
@@ -194,13 +174,9 @@ declinator/
 
 | Компонент | Инструмент |
 |---|---|
-| Генерация датасета | `pymorphy3` |
-| CRF | `sklearn-crfsuite` |
-| Нейросети | `PyTorch` |
-| ONNX инференс | `onnxruntime` |
+| Модели | `pymorphy3`, `sklearn-crfsuite` |
 | Метрики нагрузки | `psutil`, `tracemalloc` |
-| Данные | `pandas` |
-| ML метрики | `scikit-learn` |
+| Данные и метрики | `pandas`, `scikit-learn` |
 | Графики | `matplotlib`, `seaborn` |
 
 ---
@@ -209,4 +185,4 @@ declinator/
 
 Проект должен ответить на вопрос: **какой алгоритм оптимален для задачи склонения ФИО на CPU с учётом ограничений по памяти и вычислительным ресурсам?**
 
-Гипотеза: CRF выиграет по нагрузке и скорости, LSTM/Transformer — по точности на редких и иностранных именах.
+Гипотеза: CRF даст лучшее соотношение точность/нагрузка, pymorphy3 — минимальное потребление ресурсов ценой точности.
