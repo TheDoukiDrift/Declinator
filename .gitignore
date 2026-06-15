@@ -29,3 +29,5 @@ Thumbs.db
 
 # OpenCode
 .opencode/
+tui.json
+opencode.json
