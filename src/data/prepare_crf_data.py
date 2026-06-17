@@ -1,9 +1,9 @@
 import csv
 import json
 import os
-import random
 
 import pymorphy3
+from sklearn.model_selection import train_test_split
 from tqdm import tqdm
 
 CASES = ['nomn', 'gent', 'datv', 'accs', 'ablt', 'loct']
@@ -70,21 +70,23 @@ def generate(input_path: str, output_path: str, n_rows: int):
 
 
 def split(input_path: str, train_path: str, test_path: str, ratio: float = 0.2):
-    random.seed(42)
     os.makedirs(os.path.dirname(train_path) or '.', exist_ok=True)
     os.makedirs(os.path.dirname(test_path) or '.', exist_ok=True)
 
     with open(input_path, 'r', encoding='utf-8') as f:
-        total = sum(1 for _ in f)
+        lines = f.readlines()
 
-    with open(input_path, 'r', encoding='utf-8') as inf, \
-         open(train_path, 'w', encoding='utf-8') as trf, \
-         open(test_path, 'w', encoding='utf-8') as tef:
-        for line in tqdm(inf, total=total, desc="Splitting"):
-            (tef if random.random() < ratio else trf).write(line)
+    train_lines, test_lines = train_test_split(
+        lines, test_size=ratio, random_state=42
+    )
 
-    print(f"Train: {train_path}")
-    print(f"Test:  {test_path}")
+    with open(train_path, 'w', encoding='utf-8') as trf:
+        trf.writelines(train_lines)
+    with open(test_path, 'w', encoding='utf-8') as tef:
+        tef.writelines(test_lines)
+
+    print(f"Train: {train_path} ({len(train_lines)} lines)")
+    print(f"Test:  {test_path} ({len(test_lines)} lines)")
 
 
 if __name__ == '__main__':

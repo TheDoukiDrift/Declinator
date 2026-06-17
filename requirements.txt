@@ -71,3 +71,5 @@ traitlets @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_
 triton==3.7.0
 typing_extensions @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_typing_extensions_1756220668/work
 wcwidth @ file:///home/conda/feedstock_root/build_artifacts/wcwidth_1780932827861/work
+jiwer>=4.0.0
+matplotlib>=3.8.0
